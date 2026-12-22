@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+*.tmp
+id_ed25519*
+*.key
+
+!part*/**/*.pcapng
+!part*/**/*.png
+!part*/**/*.jpg
+!part*/**/*.log

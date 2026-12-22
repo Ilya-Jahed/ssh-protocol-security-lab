@@ -1,0 +1,8 @@
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+KexAlgorithms curve25519-sha256
+Ciphers aes256-gcm@openssh.com,chacha20-poly1305@openssh.com
+PasswordAuthentication yes
+PubkeyAuthentication yes
+AllowTcpForwarding yes
+LogLevel VERBOSE

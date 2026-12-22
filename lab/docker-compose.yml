@@ -1,0 +1,38 @@
+services:
+  ssh-server:
+    container_name: ssh-server
+    build: ./server
+    networks:
+      ssh_lab_net:
+        ipv4_address: 172.28.0.10
+
+  mitm-attacker:
+    container_name: mitm-attacker
+    build: ./attacker
+    networks:
+      ssh_lab_net:
+        ipv4_address: 172.28.0.30
+
+  ssh-client:
+    container_name: ssh-client
+    build: ./client
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ../part1_handshake/captures:/captures/part1
+      - ../part2_auth_mitm/captures:/captures/part2
+      - ../part3_tunneling/captures:/captures/part3
+      - ./scripts:/scripts:ro
+    networks:
+      ssh_lab_net:
+        ipv4_address: 172.28.0.20
+
+networks:
+  ssh_lab_net:
+    name: ssh_lab_net
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
