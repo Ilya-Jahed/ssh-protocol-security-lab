@@ -90,26 +90,15 @@ git switch -c part2-auth-mitm
 
 If the branch already exists locally, use `git switch part2-auth-mitm`.
 
-Run the complete capture and display the authentication and warning evidence.
+Run both phases with the capture script.
 
 ```bash
 docker exec ssh-client /scripts/capture_part2_auth_mitm.sh
-docker exec ssh-client grep -E 'receive packet: type 60|Server accepts key:|using "publickey"' /captures/part2/02_auth_pubkey_verbose.log
-docker exec ssh-client cat /captures/part2/03_mitm_warning.log
 ```
 
 Expected results include `PublicKey Auth Success` and `REMOTE HOST IDENTIFICATION HAS CHANGED!`. The script handles the expected SSH failure in Phase B and exits successfully when both phases pass.
 
-Open the captures in `part2_auth_mitm/captures/`. Save the following screenshots in `part2_auth_mitm/screenshots/`.
-
-| Screenshot | Source or display filter |
-| --- | --- |
-| `01_pubkey_pk_ok.png` | Terminal, verbose log lines showing packet type 60, server accepts key, and public-key authentication |
-| `02_pubkey_encrypted.png` | `02_auth_pubkey.pcapng` — `ssh` and post-NEWKEYS protocol details |
-| `03_rogue_host_warning.png` | Terminal, warning log with changed host identification and verification failure |
-| `04_rogue_handshake.png` | `03_mitm_attack.pcapng` — `ip.addr == 172.28.0.30 && ssh` |
-
-Complete the [Part 2 notes](part2_auth_mitm/notes.md), retain both real captures and logs, and commit only your part's files.
+Use the [Part 2 notes](part2_auth_mitm/notes.md) for the log commands, capture filters, evidence images, and demo timing. Commit only your part's files.
 
 ```bash
 git add part2_auth_mitm/
