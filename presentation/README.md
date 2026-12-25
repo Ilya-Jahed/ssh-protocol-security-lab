@@ -16,9 +16,9 @@
 | Slide | Time | Visual | Presenter action |
 | --- | --- | --- | --- |
 | 5. User authentication | 6:00–6:55 | Password vs public key diagram | Explain key possession, PK_OK, and the session identifier. |
-| 6. Host identity | 6:55–7:45 | Host key vs user key diagram | Explain TOFU and the trusted host-key record. |
-| 7. Public-key authentication | 7:45–10:00 | Live terminal + Wireshark | Run Part 2, show `PublicKey Auth Success`, packet type 60, and encrypted SSH transport. |
-| 8. Rogue host key rejected | 10:00–12:00 | Terminal warning + Wireshark | Show the changed identity warning, rogue IP in the second capture, and restored legitimate mapping. |
+| 6. Public-key authentication | 6:55–8:30 | Live terminal + Wireshark | Run Part 2 once. Show `PublicKey Auth Success`, packet type 60, and encrypted SSH transport. |
+| 7. Host identity | 8:30–9:20 | Host key vs user key diagram | Explain TOFU and the trusted host-key record. |
+| 8. Rogue host key rejected | 9:20–12:00 | Terminal warning + Wireshark | Use the warning log and second capture from the same run. Show the changed identity warning and restored legitimate mapping. |
 
 ## 12:00–18:00 — Teammate 3, tunneling and conclusion
 
@@ -54,7 +54,7 @@ Save a copy of the final teammate captures and logs locally before the presentat
 | Slide | Fallback file | What to display |
 | --- | --- | --- |
 | 3–4 | `part1_handshake/captures/01_normal_handshake.pcapng` | `ssh`, then version/KEX/ECDH/NEWKEYS filters from the Part 1 notes |
-| 7 | `part2_auth_mitm/captures/02_auth_pubkey.pcapng` and `02_auth_pubkey_verbose.log` | `ssh` and the saved type 60 and public-key authentication log lines |
+| 6 | `part2_auth_mitm/captures/02_auth_pubkey.pcapng` and `02_auth_pubkey_verbose.log` | `tcp.port == 22` and the saved type 60 and public-key authentication log lines |
 | 8 | `part2_auth_mitm/captures/03_mitm_attack.pcapng` and `03_mitm_warning.log` | `ip.addr == 172.28.0.30 && ssh` and the host-key rejection warning |
 | 11–12 | `part3_tunneling/captures/04_port_forwarding.pcapng` and `04_tunnel_http_response.html` | Saved HTML and direct-refusal screenshot, then `tcp.port == 22 && ssh`, `tcp.port == 8888`, and `http` |
 
