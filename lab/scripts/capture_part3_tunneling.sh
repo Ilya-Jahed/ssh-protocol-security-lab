@@ -3,6 +3,7 @@ set -euo pipefail
 
 capture_file=/captures/part3/04_port_forwarding.pcapng
 response_file=/captures/part3/04_tunnel_http_response.html
+mux_log=/captures/part3/04_mux_verbose.log
 converted_file="${capture_file}.tmp"
 tcpdump_pid=
 tunnel_dir=$(mktemp -d /tmp/ssh-lab-tunnel.XXXXXX)
@@ -44,11 +45,32 @@ sleep 1
 kill -0 "$tcpdump_pid"
 
 # A private control socket lets cleanup close this exact tunnel.
+: > "$mux_log"
 sshpass -p labpass ssh -f -N -L 8888:127.0.0.1:8888 -o StrictHostKeyChecking=accept-new \
-    -o ExitOnForwardFailure=yes -M -S "$control_socket" labuser@gpu-server
+    -o ExitOnForwardFailure=yes -M -S "$control_socket" -v -E "$mux_log" labuser@gpu-server
 sleep 1
 curl -sS --max-time 5 http://127.0.0.1:8888 -o "$response_file"
 grep -F 'Internal Lab Dashboard (127.0.0.1:8888)' "$response_file"
+
+printf '\nTest 3 - Channel multiplexing over one TCP 22 connection\n'
+{
+    printf '\n=== Control socket metadata ===\n'
+    ls -la "$tunnel_dir"
+    ssh -S "$control_socket" -O check labuser@gpu-server
+    printf '\n=== Second channel (session) verbose log ===\n'
+} >> "$mux_log" 2>&1
+tcp22_conns_before=$(ss -Htn state established dst 172.28.0.10 dport = :22 | awk 'END {print NR+0}')
+printf 'Active TCP 22 connections before second channel: %d\n' "$tcp22_conns_before"
+mux_output=$(ssh -v -S "$control_socket" labuser@gpu-server 'whoami && hostname' 2>> "$mux_log")
+printf 'Second channel (session) output:\n%s\n' "$mux_output"
+tcp22_conns_after=$(ss -Htn state established dst 172.28.0.10 dport = :22 | awk 'END {print NR+0}')
+printf 'Active TCP 22 connections during/after second channel: %d\n' "$tcp22_conns_after"
+printf 'Verbose multiplexing log saved to %s\n' "$mux_log"
+
+if (( tcp22_conns_before != 1 || tcp22_conns_after != 1 )); then
+    printf 'Expected exactly 1 established TCP 22 connection for multiplexing.\n' >&2
+    exit 1
+fi
 
 ssh -S "$control_socket" -O exit labuser@gpu-server
 sleep 1
